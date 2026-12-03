@@ -1,6 +1,11 @@
 #include "BitwiseSort.h"
 
 #include <algorithm>
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <random>
+
 
 bool IsSorted(const int* arr, int size) {
     if (size <= 1) return true;
@@ -82,4 +87,59 @@ void BitwiseSort(int* a, int size) {
 
 void BitwiseSort(std::vector<int>& arr) {
     BitwiseSort(arr.data(), static_cast<int>(arr.size()));
+}
+
+std::vector<int> LoadOrCreateDataset(const std::string& filename, int size, int min_val, int max_val) {
+    std::ifstream file(filename);
+    if (!file.is_open()) file.open("../task6_bitwise_sort/" + filename);
+    if (!file.is_open()) file.open("../../task6_bitwise_sort/" + filename);
+
+    if (file.is_open()) {
+        std::vector<int> arr(size);
+        for (int i = 0; i < size; ++i) {
+            if (!(file >> arr[i])) {
+                break;
+            }
+        }
+        file.close();
+        return arr;
+    }
+
+    std::cout << "Creating " << filename << "...\n";
+    std::mt19937 gen(1337 + size + min_val);
+    std::uniform_int_distribution<int> dist(min_val, max_val);
+    std::vector<int> arr(size);
+    std::ofstream out(filename);
+    if (!out.is_open()) {
+        std::cerr << "Error: cannot create file " << filename << "\n";
+        return arr;
+    }
+    for (int i = 0; i < size; ++i) {
+        arr[i] = dist(gen);
+        out << arr[i] << " ";
+    }
+    out.close();
+    return arr;
+}
+
+double MeasureBitwiseSortTime(const std::vector<int>& original) {
+    double total_ms = 0.0;
+    const int runs_count = 3;
+
+    for (int run = 0; run < runs_count; ++run) {
+        std::vector<int> copy = original;
+
+        auto start = std::chrono::high_resolution_clock::now();
+        BitwiseSort(copy);
+        auto end = std::chrono::high_resolution_clock::now();
+
+        if (!IsSorted(copy)) {
+            std::cout << "Error: Array not sorted!\n";
+        }
+
+        std::chrono::duration<double, std::milli> duration = end - start;
+        total_ms += duration.count();
+    }
+
+    return total_ms / runs_count;
 }
