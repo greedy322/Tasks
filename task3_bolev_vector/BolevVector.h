@@ -31,6 +31,14 @@ public:
 	BooleanVector operator<<(int shift) const;
 	BooleanVector operator>>(int shift) const;
 
+	void InvertBit(int index);
+
+	void SetBits(int index, int count, bool value);
+
+	void SetAll(bool value);
+
+	int GetWeight() const;
+
 private:
 	void ClearUnusedBits(); 
 

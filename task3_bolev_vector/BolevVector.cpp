@@ -211,3 +211,40 @@ std::istream& operator>>(std::istream& is, BooleanVector& vec) {
     }
     return is;
 }
+
+void BooleanVector::InvertBit(int index) {
+    assert(index >= 0 && index < num_bits_);
+    int byte_idx = index / 8;
+    int bit_idx = index % 8;
+    data_[byte_idx] ^= static_cast<uint8_t>(1U << bit_idx);
+}
+
+void BooleanVector::SetBits(int index, int count, bool value) {
+    if (count <= 0 || index < 0 || index >= num_bits_) {
+        return;
+    }
+    int end = std::min(num_bits_, index + count);
+    for (int i = index; i < end; ++i) {
+        SetBit(i, value);
+    }
+}
+
+void BooleanVector::SetAll(bool value) {
+    uint8_t fill_byte = value ? 0xFF : 0x00;
+    for (int i = 0; i < num_bytes_; ++i) {
+        data_[i] = fill_byte;
+    }
+    ClearUnusedBits();
+}
+
+int BooleanVector::GetWeight() const {
+    int weight = 0;
+    for (int i = 0; i < num_bytes_; ++i) {
+        uint8_t b = data_[i];
+        while (b != 0) {
+            b &= static_cast<uint8_t>(b - 1);
+            ++weight;
+        }
+    }
+    return weight;
+}
