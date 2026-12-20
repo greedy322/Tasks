@@ -94,6 +94,13 @@ void BooleanVector::SetBit(int index, bool value) {
     }
 }
 
+BooleanVector::BitReference BooleanVector::operator[](int index) {
+    assert(index >= 0 && index < num_bits_);
+    int byte_idx = index / 8;
+    int bit_idx = index % 8;
+    return BitReference(&data_[byte_idx], static_cast<uint8_t>(1U << bit_idx));
+}
+
 bool BooleanVector::operator[](int index) const {
     assert(index >= 0 && index < num_bits_);
     int byte_idx = index / 8;

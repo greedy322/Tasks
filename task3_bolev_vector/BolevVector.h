@@ -5,6 +5,54 @@
 
 class BooleanVector {
 public:
+    class BitReference {
+    public:
+        BitReference(uint8_t* byte_ptr, uint8_t mask)
+            : byte_ptr_(byte_ptr), mask_(mask) {
+        }
+
+        operator bool() const {
+            return (*byte_ptr_ & mask_) != 0;
+        }
+
+        BitReference& operator=(bool value) {
+            if (value) {
+                *byte_ptr_ |= mask_;
+            }
+            else {
+                *byte_ptr_ &= static_cast<uint8_t>(~mask_);
+            }
+            return *this;
+        }
+
+        BitReference& operator=(const BitReference& other) {
+            return *this = static_cast<bool>(other);
+        }
+
+        BitReference& operator&=(bool value) {
+            return *this = (static_cast<bool>(*this) && value);
+        }
+
+        BitReference& operator|=(bool value) {
+            return *this = (static_cast<bool>(*this) || value);
+        }
+
+        BitReference& operator^=(bool value) {
+            if (value) {
+                *byte_ptr_ ^= mask_;
+            }
+            return *this;
+        }
+
+        bool operator~() const {
+            return !static_cast<bool>(*this);
+        }
+
+    private:
+        uint8_t* byte_ptr_;
+        uint8_t mask_;
+    };
+
 	BooleanVector() = default;
 	BooleanVector(int num_bits, bool initial_value = false);
 	BooleanVector(const char* bit_string);
@@ -18,7 +66,12 @@ public:
 
 	void Invert();
 	void SetBit(int index, bool value);
+    void InvertBit(int index);
+    void SetBits(int index, int count, bool value);
+    void SetAll(bool value);
+    int GetWeight() const;
 
+    BitReference operator[](int index);
 	bool operator[](int index) const;
 
 	BooleanVector& operator&=(const BooleanVector& other);
@@ -31,13 +84,6 @@ public:
 	BooleanVector operator<<(int shift) const;
 	BooleanVector operator>>(int shift) const;
 
-	void InvertBit(int index);
-
-	void SetBits(int index, int count, bool value);
-
-	void SetAll(bool value);
-
-	int GetWeight() const;
 
 private:
 	void ClearUnusedBits(); 
