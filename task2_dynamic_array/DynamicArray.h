@@ -2,13 +2,14 @@
 
 #include <iostream>
 
+template <typename ItemType>
 class DynamicArray {
 public:
     class iterator {
     public:
-        iterator(int* ptr = nullptr) : ptr_(ptr) {}
-        int& operator*() const { return *ptr_; }
-        int* operator->() const { return ptr_; }
+        iterator(ItemType* ptr = nullptr) : ptr_(ptr) {}
+        ItemType& operator*() const { return *ptr_; }
+        ItemType* operator->() const { return ptr_; }
         iterator& operator++() { ++ptr_; return *this; }
         iterator operator++(int) { iterator tmp = *this; ++ptr_; return tmp; }
         iterator& operator--() { --ptr_; return *this; }
@@ -17,15 +18,15 @@ public:
         bool operator!=(const iterator& other) const { return ptr_ != other.ptr_; }
 
     private:
-        int* ptr_ = nullptr;
-        friend class DynamicArray;
+        ItemType* ptr_ = nullptr;
+        friend class DynamicArray<ItemType>;
     };
 
     class const_iterator {
     public:
-        const_iterator(const int* ptr = nullptr) : ptr_(ptr) {}
-        const int& operator*() const { return *ptr_; }
-        const int* operator->() const { return ptr_; }
+        const_iterator(const ItemType* ptr = nullptr) : ptr_(ptr) {}
+        const ItemType& operator*() const { return *ptr_; }
+        const ItemType* operator->() const { return ptr_; }
         const_iterator& operator++() { ++ptr_; return *this; }
         const_iterator operator++(int) { const_iterator tmp = *this; ++ptr_; return tmp; }
         const_iterator& operator--() { --ptr_; return *this; }
@@ -34,8 +35,8 @@ public:
         bool operator!=(const const_iterator& other) const { return ptr_ != other.ptr_; }
 
     private:
-        const int* ptr_ = nullptr;
-        friend class DynamicArray;
+        const ItemType* ptr_ = nullptr;
+        friend class DynamicArray<ItemType>;
     };
 
     iterator begin() { return iterator(data_); }
@@ -46,51 +47,63 @@ public:
     const_iterator cend() const { return const_iterator(data_ + size_); }
 
     DynamicArray() = default;
-    DynamicArray(const int* data, int size);
+    DynamicArray(const ItemType* data, int size);
     DynamicArray(const DynamicArray& other);
-    DynamicArray(DynamicArray&& other) noexcept; 
+    DynamicArray(DynamicArray&& other) noexcept;
     ~DynamicArray();
 
     DynamicArray& operator=(const DynamicArray& other);
     DynamicArray& operator=(DynamicArray&& other) noexcept;
 
-	int GetSize() const { return size_; }
+    int GetSize() const { return size_; }
 
-	int& operator[](int index);
-	const int& operator[](int index) const;
+    ItemType& operator[](int index);
+    const ItemType& operator[](int index) const;
 
-	void Swap(DynamicArray& other);
+    void Swap(DynamicArray& other);
 
-	int Find(int value) const;
-	void Sort();
+    int Find(const ItemType& value) const;
+    void Sort();
 
-	bool Insert(int index, int value);
-	bool RemoveAt(int index);
-	bool Remove(int value);
-	int RemoveAll(int value);
+    bool Insert(int index, const ItemType& value);
+    bool RemoveAt(int index);
+    bool Remove(const ItemType& value);
+    int RemoveAll(const ItemType& value);
 
-	int GetMin() const;
-	int GetMax() const;
+    ItemType GetMin() const;
+    ItemType GetMax() const;
 
-    iterator Insert(iterator pos, int value);
+    iterator Insert(iterator pos, const ItemType& value);
     iterator Erase(iterator pos);
     iterator Erase(iterator first, iterator last);
 
-	DynamicArray& operator+=(int value);
-	DynamicArray& operator+=(const DynamicArray& other);
+    DynamicArray& operator+=(const ItemType& value);
+    DynamicArray& operator+=(const DynamicArray& other);
 
 private:
-	int* data_ = nullptr;
-	int size_ = 0;
+    ItemType* data_ = nullptr;
+    int size_ = 0;
 };
 
-std::ostream& operator<<(std::ostream& os, const DynamicArray& arr);
-std::istream& operator>>(std::istream& is, DynamicArray& arr);
+template <typename ItemType>
+std::ostream& operator<<(std::ostream& os, const DynamicArray<ItemType>& arr);
 
-DynamicArray operator+(const DynamicArray& arr, int value);
-DynamicArray operator+(int value, const DynamicArray& arr);
+template <typename ItemType>
+std::istream& operator>>(std::istream& is, DynamicArray<ItemType>& arr);
 
-DynamicArray operator+(const DynamicArray& lhs, const DynamicArray& rhs);
+template <typename ItemType>
+DynamicArray<ItemType> operator+(const DynamicArray<ItemType>& arr, const ItemType& value);
 
-bool operator==(const DynamicArray& lhs, const DynamicArray& rhs);
-bool operator!=(const DynamicArray& lhs, const DynamicArray& rhs);
+template <typename ItemType>
+DynamicArray<ItemType> operator+(const ItemType& value, const DynamicArray<ItemType>& arr);
+
+template <typename ItemType>
+DynamicArray<ItemType> operator+(const DynamicArray<ItemType>& lhs, const DynamicArray<ItemType>& rhs);
+
+template <typename ItemType>
+bool operator==(const DynamicArray<ItemType>& lhs, const DynamicArray<ItemType>& rhs);
+
+template <typename ItemType>
+bool operator!=(const DynamicArray<ItemType>& lhs, const DynamicArray<ItemType>& rhs);
+
+#include "DynamicArray.inl"

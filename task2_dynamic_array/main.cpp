@@ -1,74 +1,61 @@
 #include <iostream>
+#include <string>
 #include <utility>
 
+#include "IntDynamicArray.h"
 #include "DynamicArray.h"
 
 int main() {
+	
+	std::cout << " S 1: IntDynamicArray\n\n";
 
-    std::cout << "1. (Basics, Sort, Insert/Remove) \n\n";
-    int raw[] = { 50, 20, 80, 10, 90 };
-    DynamicArray arr1(raw, 5);
-    std::cout << "Initial arr1: " << arr1 << " (size: " << arr1.GetSize() << ")\n";
+	int raw[] = { 50, 20, 80, 10, 90 };
+	IntDynamicArray int_arr(raw, 5);
+	std::cout << "Initial:       " << int_arr << "\n";
 
-    arr1.Insert(2, 99); 
-    std::cout << "Insert 99 at index 2: " << arr1 << "\n";
+	int_arr.Insert(2, 99);
+	int_arr.RemoveAt(2);
+	int_arr.Sort();
+	std::cout << "Sorted:        " << int_arr << "\n";
+	std::cout << "Min=" << int_arr.GetMin() << ", Max=" << int_arr.GetMax() << "\n";
 
-    arr1.RemoveAt(2);   
-    std::cout << "RemoveAt index 2:    " << arr1 << "\n";
+	int_arr += 100;
+	int_arr.Insert(int_arr.begin(), 5);
+	std::cout << "With += & it:  " << int_arr << "\n";
 
-    std::cout << "Find 80: index " << arr1.Find(80) << "\n";
+	IntDynamicArray moved_int = std::move(int_arr);
+	std::cout << "Moved Stage 1: " << moved_int << "\n\n";
 
-    arr1.Sort();        
-    std::cout << "Sorted arr1:         " << arr1 << "\n\n\n";
+	std::cout << "S 2: DynamicArray<T>\n\n";
 
-    std::cout << "2. (Min/Max, RemoveAll, +, +=, ==)\n\n";
-    int raw_dup[] = { 7, 3, 7, 9, 7, 1 };
-    DynamicArray arr2(raw_dup, 6);
-    std::cout << "arr2 with duplicates: " << arr2 << "\n";
-    std::cout << "Min: " << arr2.GetMin() << ", Max: " << arr2.GetMax() << "\n";
+	// 1. int
+	DynamicArray<int> t_int(raw, 5);
+	t_int.Sort();
+	std::cout << "Template<int>:    " << t_int << "\n";
 
-    arr2.RemoveAll(7);  
-    std::cout << "After RemoveAll(7):   " << arr2 << "\n";
+	// 2. double
+	DynamicArray<double> t_dbl;
+	t_dbl += 3.14;
+	t_dbl += 1.25;
+	t_dbl += 2.71;
+	t_dbl.Sort();
+	std::cout << "Template<double>: " << t_dbl << "\n";
 
-    arr2 += 100;       
-    std::cout << "arr2 += 100:          " << arr2 << "\n";
+	// 3. std::string
+	DynamicArray<std::string> t_str;
+	t_str += std::string("Banana");
+	t_str += std::string("Apple");
+	t_str += std::string("Cherry");
+	t_str.Sort();
+	std::cout << "Template<string>: " << t_str << "\n";
 
-    DynamicArray sum = arr1 + arr2; 
-    std::cout << "arr1 + arr2:          " << sum << "\n";
-    std::cout << "arr1 == arr2:         " << (arr1 == arr2 ? "true" : "false") << "\n\n\n";
+	auto it = t_str.begin();
+	++it;
+	t_str.Insert(it, "Apricot");
+	std::cout << "String + Insert:  " << t_str << "\n";
 
-    std::cout << "3. (Iterators, Erase range, Move)\n\n";
-    std::cout << "Range-based for sum:  ";
-    for (int x : sum) {
-        std::cout << x << " ";
-    }
-    std::cout << "\n";
+	DynamicArray<std::string> moved_str = std::move(t_str);
+	std::cout << "Moved Template:   " << moved_str << "\n";
 
-    auto it = sum.begin();
-    ++it;
-    ++it;
-    sum.Insert(it, 777);
-    std::cout << "Insert 777 before 3rd: " << sum << "\n";
-
-    it = sum.begin();
-    ++it;
-    ++it;
-    sum.Erase(it);
-    std::cout << "Erase 777 by it:       " << sum << "\n";
-
-    auto first = sum.begin();
-    ++first;
-    auto last = first;
-    ++last;
-    ++last;
-    sum.Erase(first, last);
-    std::cout << "Erase range (2 items): " << sum << "\n";
-
-    DynamicArray donor(raw, 3);
-    std::cout << "Donor before move:     " << donor << "\n";
-    DynamicArray receiver = std::move(donor);
-    std::cout << "Receiver after move:   " << receiver << "\n";
-    std::cout << "Donor after move:      " << donor << " (size: " << donor.GetSize() << ")\n";
-
-    return 0;
+	return 0;
 }
