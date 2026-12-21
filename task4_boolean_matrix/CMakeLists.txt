@@ -1,0 +1,9 @@
+add_executable(task4_boolean_matrix
+    main.cpp
+    BooleanMatrix.h
+    BooleanMatrix.cpp
+    BolevVector.h
+    BolevVector.cpp
+    DynamicArray.h
+    DynamicArray.inl
+)
