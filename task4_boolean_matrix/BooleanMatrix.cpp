@@ -137,3 +137,51 @@ std::istream& operator>>(std::istream& is, BooleanMatrix& matrix) {
     }
     return is;
 }
+
+BooleanVector BooleanMatrix::GetAllRowsDisjunction() const {
+    if (GetRows() == 0) {
+        return BooleanVector();
+    }
+    BooleanVector result(rows_[0]);
+    for (int i = 1; i < GetRows(); ++i) {
+        result |= rows_[i];
+    }
+    return result;
+}
+
+int BooleanMatrix::GetRowWeight(int row_index) const {
+    assert(row_index >= 0 && row_index < GetRows());
+    return rows_[row_index].GetWeight();
+}
+
+void BooleanMatrix::InvertBit(int row_index, int col_index) {
+    assert(row_index >= 0 && row_index < GetRows());
+    rows_[row_index].InvertBit(col_index);
+}
+
+void BooleanMatrix::SetBit(int row_index, int col_index, bool value) {
+    assert(row_index >= 0 && row_index < GetRows());
+    rows_[row_index].SetBit(col_index, value);
+}
+
+BooleanMatrix& BooleanMatrix::operator^=(const BooleanMatrix& other) {
+    int min_rows = std::min(GetRows(), other.GetRows());
+    for (int i = 0; i < min_rows; ++i) {
+        rows_[i] ^= other.rows_[i];
+    }
+    return *this;
+}
+
+BooleanMatrix BooleanMatrix::operator~() const {
+    BooleanMatrix result(*this);
+    for (int i = 0; i < result.GetRows(); ++i) {
+        result.rows_[i].Invert();
+    }
+    return result;
+}
+
+BooleanMatrix operator^(const BooleanMatrix& lhs, const BooleanMatrix& rhs) {
+    BooleanMatrix result(lhs);
+    result ^= rhs;
+    return result;
+}

@@ -26,8 +26,15 @@ public:
 
 	BooleanVector GetAllRowsConjunction() const;
 
+	BooleanVector GetAllRowsDisjunction() const;
+	int GetRowWeight(int row_index) const;
+	void InvertBit(int row_index, int col_index);
+	void SetBit(int row_index, int col_index, bool value);
+
 	BooleanMatrix& operator&=(const BooleanMatrix& other);
 	BooleanMatrix& operator|=(const BooleanMatrix& other);
+	BooleanMatrix& operator^=(const BooleanMatrix& other); 
+	BooleanMatrix operator~() const;
 
 private:
 	DynamicArray<BooleanVector> rows_;
@@ -36,6 +43,7 @@ private:
 
 BooleanMatrix operator&(const BooleanMatrix& lhs, const BooleanMatrix& rhs);
 BooleanMatrix operator|(const BooleanMatrix& lhs, const BooleanMatrix& rhs);
+BooleanMatrix operator^(const BooleanMatrix& lhs, const BooleanMatrix& rhs);
 
 std::ostream& operator<<(std::ostream& os, const BooleanMatrix& matrix);
 std::istream& operator>>(std::istream& is, BooleanMatrix& matrix);
