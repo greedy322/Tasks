@@ -185,3 +185,19 @@ BooleanMatrix operator^(const BooleanMatrix& lhs, const BooleanMatrix& rhs) {
     result ^= rhs;
     return result;
 }
+
+void BooleanMatrix::InvertBits(int row_index, int col_index, int count) {
+    assert(row_index >= 0 && row_index < GetRows());
+    if (count <= 0 || col_index < 0 || col_index >= num_cols_) {
+        return;
+    }
+    int end = std::min(num_cols_, col_index + count);
+    for (int i = col_index; i < end; ++i) {
+        rows_[row_index].InvertBit(i);
+    }
+}
+
+void BooleanMatrix::SetBits(int row_index, int col_index, int count, bool value) {
+    assert(row_index >= 0 && row_index < GetRows());
+    rows_[row_index].SetBits(col_index, count, value);
+}

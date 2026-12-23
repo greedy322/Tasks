@@ -36,6 +36,10 @@ public:
 	BooleanMatrix& operator^=(const BooleanMatrix& other); 
 	BooleanMatrix operator~() const;
 
+	void InvertBits(int row_index, int col_index, int count);
+
+	void SetBits(int row_index, int col_index, int count, bool value);
+
 private:
 	DynamicArray<BooleanVector> rows_;
 	int num_cols_ = 0;
